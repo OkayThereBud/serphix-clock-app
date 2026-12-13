@@ -59,18 +59,11 @@ web/ (TypeScript)  --invoke-->  main.rs  -->  session.rs  -->  serphix crate  --
 
 **Exit.** The app disconnects before the process ends (5 seconds at most). Without that, Windows can keep the link open and the clock stays unavailable.
 
-## Change what is sent on connect
+## What is sent on connect
 
-`Core::open` in `app/src-tauri/src/session.rs` sends the time. `apply_connect_settings` then waits for the clock's settings (3 seconds at most) and sends brightness and volume. The wait matters: the clock's report holds the old values and would overwrite the new ones in the UI.
+`Core::open` in `app/src-tauri/src/session.rs` sends the time if `on_connect.set_time` is on. `apply_connect_settings` then waits for the clock's settings (3 seconds at most) and sends the ones the user switched on. The wait matters: the clock's report holds the old values and would overwrite the new ones in the UI.
 
-The values are constants at the top of the file, 0 to 5:
-
-```rust
-const CONNECT_BRIGHTNESS: u8 = 0;
-const CONNECT_VOLUME: u8 = 5;
-```
-
-To leave the clock's own brightness and volume alone, remove the `tokio::spawn(self.clone().apply_connect_settings(…))` call in `Core::open`, and the function with it.
+The choices are `OnConnect` in `state.rs`: one `Option` per setting, where `None` leaves the clock alone. To add a setting, add a field there, a line in `commands()` and in `apply()`, and a `setting(…)` row in `onConnectCard` in `web/src/tabs/settings.ts`.
 
 ## Add a command
 

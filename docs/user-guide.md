@@ -16,9 +16,9 @@ With **Reconnect automatically** on (the default), the app connects to the last 
 
 Each time the app connects:
 
-1. It sets the clock's time from the PC.
+1. It sets the clock's time from the PC, unless you turned that off.
 2. The clock sends back its settings, alarms and saved plans. These replace the copies in the app, except for alarms you switched off, which only exist on the PC.
-3. It sets brightness to 0 and voice volume to 5. This includes automatic reconnects, so a brightness you set by hand lasts until the next connect.
+3. It sets whatever you switched on under [When the clock connects](#when-the-clock-connects). By default that is nothing.
 
 Nearly everything needs a connection. Changes to alarms, plans and settings are refused while disconnected, because the clock would overwrite them on the next connect.
 
@@ -61,7 +61,7 @@ Alarms with the **Recording** tone use these sounds. The command only says "reco
 
 ![The Settings tab](images/settings.png)
 
-Changes are sent as soon as you make them.
+The settings at the top are sent as soon as you change them.
 
 - **Brightness** and **voice volume:** 0 to 5
 - **Main** and **sub screen colour:** presets, any colour (**+**), grey, or a gradient
@@ -69,6 +69,18 @@ Changes are sent as soon as you make them.
 - **Hourly chime:** pick the hours; none turns it off
 
 **Send all settings** sends everything again, for example after resetting the clock.
+
+### When the clock connects
+
+![The on-connect settings](images/on-connect.png)
+
+Choose what the app sets on every connect, including automatic reconnects. Switch on a setting and pick its value. Anything switched off stays as it is on the clock.
+
+- You can change these while disconnected. They apply from the next connect.
+- A setting that is on here wins over changes you make elsewhere. If brightness is on with 0, a brightness you set by hand lasts until the next connect.
+- Only **Set the time from this PC** is on by default. The phone app always sends the time, so if alarms, plans or settings stop loading after you turn it off, turn it back on.
+
+### Standby picture
 
 **Advanced: standby picture** uploads a picture cropped to 320×480. It takes about five minutes. The phone app has code for this but no button, so it may not work on your clock.
 
@@ -109,7 +121,7 @@ To start fresh, close the app and delete `state.json`.
 
 **The clock can't be found after the app crashed or was killed.** Windows may still hold the old connection. Start the app again and let it reconnect. If that fails, turn the clock or Windows Bluetooth off and on.
 
-**Brightness or volume keeps changing back.** The app sets both on every connect. See [Change what is sent on connect](development.md#change-what-is-sent-on-connect).
+**A setting keeps changing back.** It is probably switched on under [When the clock connects](#when-the-clock-connects). Version 0.1.0 always set brightness to 0 and volume to 5; newer versions don't.
 
 **"No microphone found", or the recording is silent.** Check the default input device, and that Windows lets desktop apps use the microphone (Settings → Privacy & security → Microphone).
 

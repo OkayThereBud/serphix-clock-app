@@ -33,7 +33,7 @@ export function clockTab(): Tab {
         { class: "row center" },
         h("button", { class: "primary", onclick: () => act(api.syncTime(), "Time sent to the clock") }, "Set the clock to this time"),
       ),
-      h("p", { class: "muted center small" }, "The time is also sent every time the app connects, like the phone app does."),
+      h("p", { class: "muted center small" }, "The time is also sent every time the app connects, unless you turn that off on the Settings tab."),
     ),
     card("Alarms", alarms),
   );

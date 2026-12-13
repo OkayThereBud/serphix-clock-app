@@ -5,7 +5,8 @@ The automated tests check the bytes the app produces, not how a clock reacts. Ru
 Disconnect the phone app first; the clock accepts one connection. Keep the Debug tab open and compare each TX line with [protocol.md](protocol.md).
 
 - [ ] **Find clock** lists the clock, **Connect** goes green, and the clock shows the PC's time (TX `0x04`)
-- [ ] After the clock's `0x40` settings arrive, TX shows brightness 0 (`0x22`) and voice volume 5 (`0x26`), and the clock follows
+- [ ] Settings → **When the clock connects**: switch on brightness 0 and voice volume 5, then reconnect. After the clock's `0x40` settings arrive, TX shows `0x22` and `0x26`, and the clock follows
+- [ ] Switch **Set the time from this PC** off and reconnect: no `0x04` is sent, and `0x40`, `0x41` and `0x42`… still arrive
 - [ ] RX shows `0x40` settings, `0x41` alarms and `0x42`… plans; the Settings tab matches the clock
 - [ ] Stopwatch: start, pause, resume, stop (`0x01` 1/2/1/0)
 - [ ] Countdown: start, pause, continue, cancel (`0x02`)
@@ -32,4 +33,5 @@ The clock reports its settings only on connect. Press **Reconnect** after a prob
 - Whether Windows accepts the phone app's leading **empty write** before each command. Errors on it are ignored.
 - Pacing. Windows timers can round the 20 ms gap up to about 31 ms, which only slows things down. If the clock drops data, this is not the cause.
 - The standby picture (`0x24`). The phone app has no button for it, so the format (320×480 RGB565 big-endian, no length field) is unproven.
+- Whether the clock sends its settings, alarms and plans on connect without getting the time (`0x04`) first. The phone app always sends it.
 - Which of the three recordings an alarm with the Recording tone plays. The alarm only carries one tone name for all of them.

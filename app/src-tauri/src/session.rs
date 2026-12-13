@@ -22,10 +22,7 @@ pub type Res<T> = Result<T, String>;
 /// Longest hex dump kept per trace line.
 const TRACE_BYTES: usize = 512;
 
-/// Sent to the clock every time it connects, after the time.
-const CONNECT_BRIGHTNESS: u8 = 0;
-const CONNECT_VOLUME: u8 = 5;
-/// How long to wait for the clock's own settings before sending the ones above anyway.
+/// How long to wait for the clock's own settings before sending the user's on-connect ones anyway.
 const SETTINGS_WAIT: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, Serialize)]
@@ -264,25 +261,32 @@ impl Core {
         tokio::spawn(async move { me.events(app2, rx, link2, dev).await });
 
         tokio::time::sleep(Duration::from_millis(100)).await;
-        self.send(app, serphix::commands::set_time(chrono::Local::now().naive_local())).await?;
+        if self.store.lock().unwrap().state.on_connect.set_time {
+            self.send(app, serphix::commands::set_time(chrono::Local::now().naive_local())).await?;
+        }
         // In the background, so neither the connect nor closing the app waits for the clock.
         tokio::spawn(self.clone().apply_connect_settings(app.clone(), link, settings_seen));
         Ok(())
     }
 
-    /// Sets the brightness and volume the user wants on every connect. Waits for the clock's
-    /// settings first: they hold the old values and would overwrite the new ones in the UI.
+    /// Sends the settings the user wants on every connect. Waits for the clock's own settings
+    /// first: they hold the old values and would overwrite the new ones in the UI.
     async fn apply_connect_settings(self: Arc<Self>, app: AppHandle, link: Arc<Link>, mut settings_seen: watch::Receiver<u64>) {
         if tokio::time::timeout(SETTINGS_WAIT, settings_seen.changed()).await.is_err() {
-            self.note(&app, "the clock sent no settings; setting brightness and volume anyway");
+            self.note(&app, "the clock sent no settings after connecting");
         }
-        let still_current = || self.current_link().is_some_and(|l| Arc::ptr_eq(&l, &link));
-        if still_current() && self.send(&app, serphix::commands::brightness(CONNECT_BRIGHTNESS)).await.is_ok() {
-            let _ = self.edit(&app, |s| s.settings.screen_brightness = CONNECT_BRIGHTNESS);
+        let wanted = self.store.lock().unwrap().state.on_connect.clone();
+        let commands = wanted.commands();
+        if commands.is_empty() {
+            return;
         }
-        if still_current() && self.send(&app, serphix::commands::voice_volume(CONNECT_VOLUME)).await.is_ok() {
-            let _ = self.edit(&app, |s| s.settings.voice_value = CONNECT_VOLUME);
+        for t in commands {
+            let still_current = self.current_link().is_some_and(|l| Arc::ptr_eq(&l, &link));
+            if !still_current || self.send(&app, t).await.is_err() {
+                return;
+            }
         }
+        let _ = self.edit(&app, |s| wanted.apply(&mut s.settings));
     }
 
     async fn events(self: Arc<Self>, app: AppHandle, mut rx: mpsc::UnboundedReceiver<LinkEvent>, link: Arc<Link>, dev: Device) {

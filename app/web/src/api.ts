@@ -16,6 +16,9 @@ export interface Settings {
   hour_clock: number;
 }
 
+/** What to set every time the clock connects. `null` leaves the clock's own value. */
+export type OnConnect = { set_time: boolean } & { [K in keyof Settings]: Settings[K] | null };
+
 export interface Alarm {
   switch_alarm_clock: number;
   time: number;
@@ -65,6 +68,7 @@ export interface Device {
 }
 export interface State {
   settings: Settings;
+  on_connect: OnConnect;
   alarms: Alarm[];
   plans: (Record<string, unknown> | null)[];
   presets: { tabata: Tabata; emom: Emom; amrap: Amrap };
@@ -110,6 +114,7 @@ export const api = {
   connect: (id: string, name: string) => invoke<void>("connect", { id, name }),
   disconnect: () => invoke<void>("disconnect"),
   setAutoReconnect: (on: boolean) => invoke<void>("set_auto_reconnect", { on }),
+  setOnConnect: (onConnect: OnConnect) => invoke<void>("set_on_connect", { onConnect }),
   syncTime: () => invoke<void>("sync_time"),
   stopwatch: (state: RunState) => invoke<void>("stopwatch", { state }),
   countdown: (state: RunState, hour: number, minute: number, second: number) =>

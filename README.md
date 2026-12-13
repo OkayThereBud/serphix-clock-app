@@ -55,7 +55,7 @@ The installer ends up in `app/target/release/bundle/nsis/`.
 
 After that the app reconnects on its own when it starts or when the connection drops.
 
-> **Every connect changes three things on the clock:** the time is set to the PC's, brightness goes to 0 and voice volume goes to 5. See [how to change that](docs/development.md#change-what-is-sent-on-connect).
+Each connect sets the clock's time from the PC. You can also have it set brightness, volume, colours and more every time: see **When the clock connects** on the Settings tab.
 
 ## Documentation
 

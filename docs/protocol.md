@@ -58,7 +58,7 @@ The app matches TYPE without regard to case, and it treats the remaining bytes a
 3. Wait 100 ms, then send **`0x04` settime**.
 4. The clock pushes `0x40`, `0x41`, `0x42`… back, and the app fills in its UI from them.
 
-This Windows app then also sends brightness (`0x22`) and voice volume (`0x26`); see [development.md](development.md#change-what-is-sent-on-connect).
+This Windows app can then also send settings the user chose; see [development.md](development.md#what-is-sent-on-connect).
 
 ## Commands (app → clock)
 

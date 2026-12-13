@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use serphix::commands::{self as c, Alarm, Plan, RunState, WorkoutControl};
 use serphix::media::{self, Pcm, Recorder};
-use serphix::state::{Presets, Settings, State};
+use serphix::state::{OnConnect, Presets, Settings, State};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -56,6 +56,12 @@ async fn disconnect(app: AppHandle) -> Res<()> {
 fn set_auto_reconnect(app: AppHandle, on: bool) -> Res<()> {
     let core = app.state::<Arc<Core>>();
     core.edit(&app, |s| s.auto_reconnect = on)
+}
+
+/// Saves what to set on every connect. Used from the next connect on.
+#[tauri::command]
+fn set_on_connect(app: AppHandle, on_connect: OnConnect) -> Res<()> {
+    app.state::<Arc<Core>>().edit(&app, |s| s.on_connect = on_connect)
 }
 
 /// Raw command panel: either `{cmd, json}` framed like the app's JSON commands,
@@ -488,6 +494,7 @@ fn main() {
             connect,
             disconnect,
             set_auto_reconnect,
+            set_on_connect,
             sync_time,
             raw_command,
             stopwatch,

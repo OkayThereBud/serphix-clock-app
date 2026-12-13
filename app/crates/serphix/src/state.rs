@@ -7,7 +7,8 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::commands::{chime_hours, Alarm, Amrap, Emom, Plan, ScreenColor, Tabata};
+use crate::commands::{self as c, chime_hours, Alarm, Amrap, Emom, Plan, ScreenColor, Tabata};
+use crate::protocol::Transmission;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -85,6 +86,79 @@ impl Settings {
     }
 }
 
+/// What the user wants set every time the clock connects. `None` leaves the clock's own value.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OnConnect {
+    pub set_time: bool,
+    pub screen_brightness: Option<u8>,
+    pub screen_color: Option<ScreenColor>,
+    pub sub_screen_color: Option<ScreenColor>,
+    pub hour_clock: Option<u8>,
+    pub temp_unit: Option<u8>,
+    pub voice_value: Option<u8>,
+    pub voice_tip: Option<u8>,
+    pub infrared_control: Option<bool>,
+    pub chime: Option<Vec<u8>>,
+}
+
+impl Default for OnConnect {
+    /// Only the time, like the phone app.
+    fn default() -> Self {
+        OnConnect {
+            set_time: true,
+            screen_brightness: None,
+            screen_color: None,
+            sub_screen_color: None,
+            hour_clock: None,
+            temp_unit: None,
+            voice_value: None,
+            voice_tip: None,
+            infrared_control: None,
+            chime: None,
+        }
+    }
+}
+
+impl OnConnect {
+    /// One command per setting that is switched on. The time is not here: it goes out earlier,
+    /// before the clock reports its settings.
+    pub fn commands(&self) -> Vec<Transmission> {
+        [
+            self.screen_brightness.map(c::brightness),
+            self.screen_color.map(c::screen_color),
+            self.sub_screen_color.map(c::sub_screen_color),
+            self.hour_clock.map(|h| c::hour_clock(h == 12)),
+            self.temp_unit.map(c::temp_unit),
+            self.voice_value.map(c::voice_volume),
+            self.voice_tip.map(c::voice_type),
+            self.infrared_control.map(c::infrared),
+            self.chime.as_deref().map(c::chime),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    }
+
+    /// Copies the switched-on values into `s`, to match the clock after [`OnConnect::commands`].
+    pub fn apply(&self, s: &mut Settings) {
+        fn set<T: Clone>(to: &mut T, from: &Option<T>) {
+            if let Some(v) = from {
+                *to = v.clone();
+            }
+        }
+        set(&mut s.screen_brightness, &self.screen_brightness);
+        set(&mut s.screen_color, &self.screen_color);
+        set(&mut s.sub_screen_color, &self.sub_screen_color);
+        set(&mut s.hour_clock, &self.hour_clock);
+        set(&mut s.temp_unit, &self.temp_unit);
+        set(&mut s.voice_value, &self.voice_value);
+        set(&mut s.voice_tip, &self.voice_tip);
+        set(&mut s.infrared_control, &self.infrared_control);
+        set(&mut s.chime, &self.chime);
+    }
+}
+
 /// Last values used on the Tabata / EMOM / AMRAP screens (`0x4A` fills them in).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Presets {
@@ -143,6 +217,7 @@ pub struct Device {
 #[serde(default)]
 pub struct State {
     pub settings: Settings,
+    pub on_connect: OnConnect,
     /// Every alarm, including the disabled ones the clock never sees.
     pub alarms: Vec<Alarm>,
     /// Plan slots 1–9 as the clock stores them (the JSON body of each slot).
@@ -156,6 +231,7 @@ impl Default for State {
     fn default() -> Self {
         State {
             settings: Settings::default(),
+            on_connect: OnConnect::default(),
             alarms: Vec::new(),
             plans: Default::default(),
             presets: Presets::default(),
