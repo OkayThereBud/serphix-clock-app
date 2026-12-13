@@ -67,6 +67,10 @@ After that the app reconnects on its own when it starts or when the connection d
 
 [Tauri 2](https://tauri.app), Rust, TypeScript and [Vite](https://vite.dev). Bluetooth is handled by [btleplug](https://github.com/deviceplug/btleplug), audio by [cpal](https://github.com/RustAudio/cpal), [Symphonia](https://github.com/pdeljanov/Symphonia) and LAME (through [mp3lame-encoder](https://crates.io/crates/mp3lame-encoder), LGPL-3.0).
 
+## Support the project
+
+If you find this app useful, you can [buy me a coffee](https://buymeacoffee.com/okaytherebud). Thank you!
+
 ## License
 
 Copyright (C) 2026 Steven
