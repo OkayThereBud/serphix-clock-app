@@ -30,7 +30,11 @@ It also includes a [written spec of the clock's Bluetooth protocol](docs/protoco
 
 ## Install
 
-There is no ready-made download in this repository, so build the installer yourself. You need:
+Download the installer from the [latest release](https://github.com/OkayThereBud/serphix-clock-app/releases/latest) and run it. It isn't code-signed, so Windows may warn about an unknown publisher; choose **More info → Run anyway** to continue.
+
+### Build it yourself
+
+You need:
 
 - [Rust](https://rustup.rs) 1.92 or newer, with the Visual Studio C++ build tools
 - [Node.js](https://nodejs.org) 22.12 or newer (20.19+ also works)
