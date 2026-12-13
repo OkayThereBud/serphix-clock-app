@@ -1,0 +1,20 @@
+[package]
+name = "serphix"
+description = "Protocol, BLE transport and media encoding for SERPHIX Bluetooth gym clocks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+btleplug = "0.13"
+chrono = "0.4"
+cpal = "0.18"
+futures = "0.3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp"] }
+mp3lame-encoder = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+symphonia = { version = "0.6", features = ["all"] }
+tokio = { version = "1", features = ["sync", "time", "rt", "macros"] }
+uuid = "1"
